@@ -17,7 +17,7 @@ const tags = item.tags ?? [];
 
 <a
   href={withBase(item.slug!)}
-  class="feature-card"
+  class="feature-card reveal"
   style={`--section:${getSection(item.section).color}`}
   data-doc-title={item.label.toLowerCase()}
   data-doc-tags={tags.join('|').toLowerCase()}

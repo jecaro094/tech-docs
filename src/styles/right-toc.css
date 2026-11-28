@@ -17,7 +17,7 @@
 
 .right-toc-title {
   margin: 0 0 0.75rem;
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.08em;

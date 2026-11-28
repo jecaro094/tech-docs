@@ -31,7 +31,7 @@
 }
 
 .prev-next-label {
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.7rem;
   font-weight: 600;
   letter-spacing: 0.06em;
