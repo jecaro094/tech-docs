@@ -7,41 +7,69 @@
  * know about: the header/nav, the footer, and the landing-page decorations.
  */
 
-/* === Theme tokens (dark default, light override) === */
+/* === Theme tokens (dark default, light override) ===
+ * Palette and type system adapted from the Manfred Tech Career Report:
+ * warm cream / slate surfaces, blue + violet accents (the portfolio palette), translucent "glass"
+ * panels, serif headlines over a sans body, mono for labels and data. */
 :root {
+  /* Code (also consumed by the md-editor package) */
   --font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono",
     Menlo, monospace;
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  /* Labels, metadata, data figures */
+  --font-label: "Space Mono", "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --font-sans: "Nunito Sans", "Avenir", -apple-system, BlinkMacSystemFont,
+    "Segoe UI", sans-serif;
+  --font-serif: "Source Serif 4", "Source Serif Pro", Georgia, "Times New Roman",
+    serif;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
 
-  /* Dark theme (default) — softer grey instead of near-black for readability */
-  --bg: #252b36;
-  --bg-raised: #2d3442;
-  --fg: #e1e4e8;
-  --muted: #9aa3af;
-  --accent: #7bb8ff;
-  --accent-strong: #a8d0ff;
-  --border: #3b4453;
+  /* Dark theme (default) */
+  --bg: #2b3133;
+  --bg-raised: #31383a;
+  --fg: #f4f6f5;
+  --muted: #b0bdbc;
+  --accent: #6b9dff;
+  --accent-strong: #a5c3ff;
+  --border: rgba(255, 255, 255, 0.14);
+  --accent-2: #a78bfa;
+  --glass: rgba(255, 255, 255, 0.055);
+  --glass-2: rgba(255, 255, 255, 0.09);
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+  --glow1: rgba(79, 140, 255, 0.3);
+  --glow2: rgba(140, 90, 255, 0.26);
 }
 
 [data-theme="light"] {
-  --bg: #ffffff;
-  --bg-raised: #f6f8fa;
-  --fg: #1f2328;
-  --muted: #656d76;
-  --accent: #0969da;
-  --accent-strong: #0550ae;
-  --border: #d0d7de;
+  --bg: #f8f7f3;
+  --bg-raised: #efece4;
+  --fg: #31383a;
+  --muted: #5d6368;
+  --accent: #2f6fe0;
+  --accent-strong: #1d56bd;
+  --border: #dedce4;
+  --accent-2: #6a4df0;
+  --glass: rgba(255, 255, 255, 0.64);
+  --glass-2: rgba(255, 255, 255, 0.82);
+  --shadow: 0 12px 32px rgba(49, 56, 58, 0.07), 0 2px 6px rgba(49, 56, 58, 0.04);
+  --glow1: rgba(79, 140, 255, 0.24);
+  --glow2: rgba(140, 90, 255, 0.2);
 }
 
 @media (prefers-color-scheme: light) {
   :root:not([data-theme]) {
-    --bg: #ffffff;
-    --bg-raised: #f6f8fa;
-    --fg: #1f2328;
-    --muted: #656d76;
-    --accent: #0969da;
-    --accent-strong: #0550ae;
-    --border: #d0d7de;
+    --bg: #f8f7f3;
+    --bg-raised: #efece4;
+    --fg: #31383a;
+    --muted: #5d6368;
+    --accent: #2f6fe0;
+    --accent-strong: #1d56bd;
+    --border: #dedce4;
+    --accent-2: #6a4df0;
+    --glass: rgba(255, 255, 255, 0.64);
+    --glass-2: rgba(255, 255, 255, 0.82);
+    --shadow: 0 12px 32px rgba(49, 56, 58, 0.07), 0 2px 6px rgba(49, 56, 58, 0.04);
+    --glow1: rgba(79, 140, 255, 0.24);
+    --glow2: rgba(140, 90, 255, 0.2);
   }
 }
 
@@ -56,19 +84,19 @@
  * in lightness to the white page.
  */
 [data-theme="light"] .expressive-code {
-  border-color: color-mix(in srgb, #7bb8ff 16%, #454b54);
-  background: color-mix(in srgb, #262b33 94%, #7bb8ff 6%);
+  border-color: color-mix(in srgb, #6b9dff 16%, #454b54);
+  background: color-mix(in srgb, #262b33 94%, #6b9dff 6%);
 }
 [data-theme="light"] .expressive-code .code-title-bar {
-  border-bottom-color: color-mix(in srgb, #7bb8ff 14%, #454b54);
+  border-bottom-color: color-mix(in srgb, #6b9dff 14%, #454b54);
 }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme]) .expressive-code {
-    border-color: color-mix(in srgb, #7bb8ff 16%, #454b54);
-    background: color-mix(in srgb, #262b33 94%, #7bb8ff 6%);
+    border-color: color-mix(in srgb, #6b9dff 16%, #454b54);
+    background: color-mix(in srgb, #262b33 94%, #6b9dff 6%);
   }
   :root:not([data-theme]) .expressive-code .code-title-bar {
-    border-bottom-color: color-mix(in srgb, #7bb8ff 14%, #454b54);
+    border-bottom-color: color-mix(in srgb, #6b9dff 14%, #454b54);
   }
 }
 
@@ -123,10 +151,10 @@ body {
 }
 
 .site-header .brand {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-weight: 700;
   font-size: 1.05rem;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
   color: var(--fg);
 }
 

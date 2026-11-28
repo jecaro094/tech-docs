@@ -23,6 +23,13 @@ const recent = [...cards]
   .sort((a, b) => b.updated!.localeCompare(a.updated!))
   .slice(0, 3);
 const allTags = [...new Set(cards.flatMap((c) => c.tags ?? []))].sort();
+const totalMinutes = cards.reduce((sum, c) => sum + (c.minutes ?? 0), 0);
+const stats = [
+  { value: cards.length, label: 'docs' },
+  { value: sidebarTree.length, label: 'sections' },
+  { value: allTags.length, label: 'tags' },
+  { value: totalMinutes, label: 'min of reading' },
+].filter((s) => s.value > 0);
 ---
 
 <Layout
@@ -38,6 +45,16 @@ const allTags = [...new Set(cards.flatMap((c) => c.tags ?? []))].sort();
         Write-ups on the technologies I use, the projects I've built, and the
         systems and designs I've learned along the way.
       </p>
+      {stats.length > 0 && (
+        <dl class="hero-stats">
+          {stats.map((s) => (
+            <div class="hero-stat">
+              <dt>{s.label}</dt>
+              <dd>{s.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
     </section>
 
     {
@@ -84,7 +101,7 @@ const allTags = [...new Set(cards.flatMap((c) => c.tags ?? []))].sort();
               </div>
             )}
             {sidebarTree.map((group) => (
-              <div class="doc-group" data-doc-group>
+              <div class="doc-group reveal" data-doc-group>
                 <h3 class="doc-group-title">
                   <SectionIcon name={group.label} size={18} />
                   {group.label}
