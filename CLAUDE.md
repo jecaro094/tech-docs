@@ -176,6 +176,25 @@ security boundary:
 - **Tags**: optional `tags: [a, b]` frontmatter renders chips on the landing and filters it.
 - `src/styles/design.css` is the last-loaded refinement layer over the package's `.doc` prose.
 
+## Diagrams (archify)
+
+The diagrams in the published docs are static images generated with
+[archify](https://github.com/tt-a1i/archify), one dark and one light WebP each,
+in `public/docs/diagrams/`. Their source is `diagrams/<name>.json`; edit that and
+run `node diagrams/build.mjs [name]` (needs an archify checkout at `../archify`,
+or `ARCHIFY_DIR`). The build and CI never run it, so commit the images.
+
+A doc embeds a pair with the same markup the Mermaid pipeline emits, which gives
+it the card, theme toggle and zoom:
+
+```html
+<div class="mermaid"><img class="mermaid-img mermaid-img-dark" src="/tech-docs/docs/diagrams/NAME-dark.webp" alt="…" /><img class="mermaid-img mermaid-img-light" src="/tech-docs/docs/diagrams/NAME-light.webp" alt="…" /></div>
+```
+
+Images scale to the content column, so keep the canvas under ~900px wide and
+sequence labels around 20 characters, or text becomes unreadable or covers
+lifelines. ```` ```mermaid ```` fences still work for other docs.
+
 ## Doc images
 
 Referenced by absolute URL, **including the `/tech-docs` base**, and served from

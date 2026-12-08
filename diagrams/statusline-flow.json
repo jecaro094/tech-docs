@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Claude Code status line — contract",
+    "output": "statusline-flow.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "entries": {
+        "external": {
+          "label": "Claude Code"
+        },
+        "backend": {
+          "label": "Shell script"
+        },
+        "frontend": {
+          "label": "Terminal UI"
+        }
+      }
+    }
+  },
+  "components": [
+    {
+      "id": "cc",
+      "type": "external",
+      "label": "Claude Code",
+      "sublabel": "runs statusLine cmd",
+      "pos": [
+        30,
+        20
+      ],
+      "size": [
+        150,
+        60
+      ]
+    },
+    {
+      "id": "sh",
+      "type": "backend",
+      "label": "statusline.sh",
+      "sublabel": "~/.claude/",
+      "pos": [
+        330,
+        20
+      ],
+      "size": [
+        150,
+        60
+      ]
+    },
+    {
+      "id": "bar",
+      "type": "frontend",
+      "label": "Status bar",
+      "sublabel": "ANSI colours",
+      "pos": [
+        650,
+        20
+      ],
+      "size": [
+        140,
+        60
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "e1",
+      "from": "cc",
+      "to": "sh",
+      "label": "JSON on stdin",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e2",
+      "from": "sh",
+      "to": "bar",
+      "label": "one line on stdout",
+      "variant": "emphasis"
+    }
+  ]
+}

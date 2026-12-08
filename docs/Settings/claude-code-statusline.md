@@ -33,9 +33,7 @@ The first four segments come from Claude Code itself; **CPU and RAM are the only
 
 Claude Code runs the command configured in `statusLine` on a timer, pipes a JSON document to its **stdin**, and prints whatever the command writes to **stdout** (ANSI colours included). That's the whole contract.
 
-```text
-Claude Code ──JSON on stdin──▶ ~/.claude/statusline.sh ──one line on stdout──▶ status bar
-```
+<div class="mermaid"><img class="mermaid-img mermaid-img-dark" src="/tech-docs/docs/diagrams/statusline-flow-dark.webp" alt="Claude Code pipes JSON on stdin to statusline.sh, which prints one line on stdout to the status bar" /><img class="mermaid-img mermaid-img-light" src="/tech-docs/docs/diagrams/statusline-flow-light.webp" alt="Claude Code pipes JSON on stdin to statusline.sh, which prints one line on stdout to the status bar" /></div>
 
 The script lives in `~/.claude/statusline.sh`, so it applies to every project.
 

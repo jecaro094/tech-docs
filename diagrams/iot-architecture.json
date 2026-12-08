@@ -1,0 +1,192 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "IoT Observability Pipeline — Architecture",
+    "output": "iot-architecture.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "entries": {
+        "external": {
+          "label": "Client"
+        },
+        "backend": {
+          "label": "Application service"
+        },
+        "database": {
+          "label": "Celery broker"
+        },
+        "messagebus": {
+          "label": "Kafka topic"
+        }
+      }
+    }
+  },
+  "components": [
+    {
+      "id": "client",
+      "type": "external",
+      "label": "Client",
+      "pos": [
+        30,
+        20
+      ],
+      "size": [
+        100,
+        60
+      ]
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "FastAPI",
+      "sublabel": "trigger endpoint",
+      "pos": [
+        185,
+        20
+      ],
+      "size": [
+        140,
+        60
+      ]
+    },
+    {
+      "id": "celery",
+      "type": "backend",
+      "label": "Celery workers",
+      "sublabel": "100 rooms × 5 cameras",
+      "pos": [
+        445,
+        20
+      ],
+      "size": [
+        170,
+        60
+      ]
+    },
+    {
+      "id": "redis",
+      "type": "database",
+      "label": "Redis",
+      "sublabel": "Celery broker",
+      "pos": [
+        690,
+        20
+      ],
+      "size": [
+        130,
+        60
+      ]
+    },
+    {
+      "id": "t1",
+      "type": "messagebus",
+      "label": "telemetry.device.state",
+      "pos": [
+        290,
+        170
+      ],
+      "size": [
+        200,
+        56
+      ]
+    },
+    {
+      "id": "t2",
+      "type": "messagebus",
+      "label": "telemetry.device.frames",
+      "pos": [
+        570,
+        170
+      ],
+      "size": [
+        210,
+        56
+      ]
+    },
+    {
+      "id": "enr",
+      "type": "backend",
+      "label": "StreamEnricher",
+      "sublabel": "in-memory room → last light color",
+      "pos": [
+        430,
+        320
+      ],
+      "size": [
+        210,
+        64
+      ]
+    },
+    {
+      "id": "t3",
+      "type": "messagebus",
+      "label": "enriched.telemetry.output",
+      "pos": [
+        420,
+        460
+      ],
+      "size": [
+        230,
+        56
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "e1",
+      "from": "client",
+      "to": "api",
+      "label": "GET /"
+    },
+    {
+      "id": "e2",
+      "from": "api",
+      "to": "celery",
+      "label": "group() fan-out",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e3",
+      "from": "redis",
+      "to": "celery",
+      "variant": "dashed"
+    },
+    {
+      "id": "e4",
+      "from": "celery",
+      "to": "t1",
+      "label": "1 light reading / room",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "e5",
+      "from": "celery",
+      "to": "t2",
+      "label": "5 camera frames / room",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "e6",
+      "from": "t1",
+      "to": "enr",
+      "fromSide": "bottom",
+      "toSide": "left"
+    },
+    {
+      "id": "e7",
+      "from": "t2",
+      "to": "enr",
+      "fromSide": "bottom",
+      "toSide": "right"
+    },
+    {
+      "id": "e8",
+      "from": "enr",
+      "to": "t3",
+      "variant": "emphasis"
+    }
+  ]
+}
