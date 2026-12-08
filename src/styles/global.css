@@ -44,7 +44,7 @@
   --bg-raised: #efece4;
   --fg: #31383a;
   --muted: #5d6368;
-  --accent: #2f6fe0;
+  --accent: #2a66d4;
   --accent-strong: #1d56bd;
   --border: #dedce4;
   --accent-2: #6a4df0;
@@ -61,7 +61,7 @@
     --bg-raised: #efece4;
     --fg: #31383a;
     --muted: #5d6368;
-    --accent: #2f6fe0;
+    --accent: #2a66d4;
     --accent-strong: #1d56bd;
     --border: #dedce4;
     --accent-2: #6a4df0;
@@ -151,6 +151,7 @@ body {
 }
 
 .site-header .brand {
+  white-space: nowrap;
   font-family: var(--font-sans);
   font-weight: 700;
   font-size: 1.05rem;
@@ -297,6 +298,13 @@ main {
   max-width: 900px;
   margin: 0 auto;
   width: 100%;
+}
+
+/* Doc pages: `.doc-content` already provides the padding and width. */
+.doc-content > .doc-main {
+  max-width: none;
+  margin: 0;
+  padding: 0;
 }
 
 /* === Footer === */

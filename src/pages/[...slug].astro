@@ -2,7 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import { withBase } from '../lib/url';
-import { buildSidebarTree, flattenSlugs } from '../lib/sidebar';
+import { buildSidebarTree } from '../lib/sidebar';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import PrevNext from '../components/PrevNext.astro';
 import SectionIcon from '../components/SectionIcon.astro';
@@ -25,16 +25,16 @@ const title = doc.data.title ?? doc.id;
 // Build sidebar tree
 const allDocs = await getCollection('techDocs');
 const sidebarTree = buildSidebarTree(allDocs);
-const flatSlugs = flattenSlugs(sidebarTree);
 
-// Prev/Next
-const currentIndex = flatSlugs.indexOf(doc.id);
-const prev = currentIndex > 0
-  ? { slug: flatSlugs[currentIndex - 1], label: allDocs.find((d) => d.id === flatSlugs[currentIndex - 1])?.data.title ?? flatSlugs[currentIndex - 1] }
-  : null;
-const next = currentIndex < flatSlugs.length - 1
-  ? { slug: flatSlugs[currentIndex + 1], label: allDocs.find((d) => d.id === flatSlugs[currentIndex + 1])?.data.title ?? flatSlugs[currentIndex + 1] }
-  : null;
+// The doc's section, as the sidebar names it (folder name, original casing).
+const group = sidebarTree.find((g) => g.items.some((item) => item.slug === doc.id))!;
+
+// Prev/Next stay inside the section.
+const index = group.items.findIndex((item) => item.slug === doc.id);
+const toLink = (item?: (typeof group.items)[number]) =>
+  item ? { slug: item.slug!, label: item.label } : null;
+const prev = toLink(group.items[index - 1]);
+const next = toLink(group.items[index + 1]);
 
 // Meta row: section, last edit, reading time
 const section = doc.id.includes('/') ? doc.id.split('/')[0] : 'General';
@@ -42,14 +42,11 @@ const sectionColor = getSection(section).color;
 const updated = formatDate(lastModified(doc.filePath));
 const minutes = readingMinutes(doc.body);
 
-// Breadcrumbs
-const parts = doc.id.split('/');
+// Breadcrumbs: Docs › section (root-level docs have no section page) › title
 const crumbs = [
   { label: 'Docs', href: withBase() },
-  ...parts.map((part, i) => ({
-    label: (allDocs.find((d) => d.id === parts.slice(0, i + 1).join('/'))?.data.title ?? part).replace(/-/g, ' '),
-    href: undefined,
-  })),
+  ...(doc.id.includes('/') ? [{ label: group.label, href: withBase(section) }] : []),
+  { label: title.replace(/-/g, ' ') },
 ];
 
 // Right TOC
@@ -71,6 +68,7 @@ for (const heading of headings) {
   activeSlug={doc.id}
   tocItems={toc}
 >
+  <main class="doc-main">
   <Breadcrumbs crumbs={crumbs} />
   <article
     class="doc doc-zoom"
@@ -105,6 +103,7 @@ for (const heading of headings) {
     </div>
   </article>
   <PrevNext prev={prev} next={next} />
+  </main>
 </Layout>
 
 <script>
@@ -220,7 +219,18 @@ for (const heading of headings) {
         <span class="doc-lightbox-spinner"></span>
         <img class="doc-lightbox-img" />
       `;
+      overlay.setAttribute('role', 'dialog');
+      overlay.setAttribute('aria-modal', 'true');
+      overlay.setAttribute('aria-label', 'Image viewer');
       document.body.appendChild(overlay);
+
+      // Images outside a link become keyboard buttons.
+      document.querySelectorAll<HTMLImageElement>(ZOOMABLE_SELECTOR).forEach((img) => {
+        if (img.closest('a')) return;
+        img.tabIndex = 0;
+        img.setAttribute('role', 'button');
+        img.setAttribute('aria-label', img.alt ? `Zoom image: ${img.alt}` : 'Zoom image');
+      });
 
       const lbImg = overlay.querySelector<HTMLImageElement>('.doc-lightbox-img')!;
       const closeBtn = overlay.querySelector<HTMLButtonElement>('.doc-lightbox-close')!;
@@ -231,6 +241,7 @@ for (const heading of headings) {
 
       let zoomables: HTMLElement[] = [];
       let currentIndex = 0;
+      let opener: HTMLElement | null = null;
 
       function getSrc(el: HTMLElement): string {
         const img = el as HTMLImageElement;
@@ -244,6 +255,7 @@ for (const heading of headings) {
         spinner.classList.add('loading');
         lbImg.style.opacity = '0';
         lbImg.src = src;
+        lbImg.alt = (zoomables[index] as HTMLImageElement).alt;
         lbImg.onload = () => {
           spinner.classList.remove('loading');
           lbImg.style.opacity = '1';
@@ -251,6 +263,8 @@ for (const heading of headings) {
         counter.textContent = zoomables.length > 1 ? `${index + 1} / ${zoomables.length}` : '';
         prevBtn.disabled = index === 0;
         nextBtn.disabled = index === zoomables.length - 1;
+        // A button that just got disabled drops focus; keep it in the viewer.
+        if ((document.activeElement as HTMLButtonElement | null)?.disabled) closeBtn.focus();
       }
 
       function openLightbox(el: HTMLElement) {
@@ -259,13 +273,16 @@ for (const heading of headings) {
         );
         const index = zoomables.indexOf(el);
         showImage(index === -1 ? 0 : index);
+        opener = el;
         overlay.classList.add('active');
         document.body.style.overflow = 'hidden';
+        closeBtn.focus();
       }
 
       function closeLightbox() {
         overlay.classList.remove('active');
         document.body.style.overflow = '';
+        opener?.focus({ preventScroll: true });
       }
 
       function navigate(delta: number) {
@@ -283,7 +300,22 @@ for (const heading of headings) {
 
       // Keyboard: Escape, ArrowLeft, ArrowRight
       document.addEventListener('keydown', (e) => {
-        if (!overlay.classList.contains('active')) return;
+        if (!overlay.classList.contains('active')) {
+          const el = e.target as HTMLElement;
+          if ((e.key === 'Enter' || e.key === ' ') && el.matches?.(ZOOMABLE_SELECTOR)) {
+            e.preventDefault();
+            openLightbox(el);
+          }
+          return;
+        }
+        if (e.key === 'Tab') {
+          // Focus trap: cycle through the viewer's enabled buttons.
+          const buttons = [closeBtn, prevBtn, nextBtn].filter((b) => !b.disabled);
+          const at = buttons.indexOf(document.activeElement as HTMLButtonElement);
+          const to = (at + (e.shiftKey ? -1 : 1) + buttons.length) % buttons.length;
+          e.preventDefault();
+          buttons[to].focus();
+        }
         if (e.key === 'Escape') closeLightbox();
         if (e.key === 'ArrowLeft') navigate(-1);
         if (e.key === 'ArrowRight') navigate(1);

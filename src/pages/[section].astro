@@ -1,0 +1,43 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import DocCard from '../components/DocCard.astro';
+import SectionIcon from '../components/SectionIcon.astro';
+import { buildSidebarTree } from '../lib/sidebar';
+import { withBase } from '../lib/url';
+
+// One index page per top-level docs folder (the target of the breadcrumb).
+export async function getStaticPaths() {
+  const tree = buildSidebarTree(await getCollection('techDocs'));
+  return tree.flatMap((group) => {
+    // The URL segment is the slugified folder, as it appears in doc ids.
+    const slug = group.items[0].slug!;
+    if (!slug.includes('/')) return [];
+    return [{ params: { section: slug.split('/')[0] }, props: { tree, group } }];
+  });
+}
+
+const { tree, group } = Astro.props;
+const count = `${group.items.length} ${group.items.length === 1 ? 'doc' : 'docs'}`;
+---
+
+<Layout
+  title={`${group.label} — jecaro / docs`}
+  description={`${group.label}: ${count}`}
+  sidebarTree={tree}
+>
+  <main>
+    <Breadcrumbs crumbs={[{ label: 'Docs', href: withBase() }, { label: group.label }]} />
+    <section class="section">
+      <h1 class="doc-group-title">
+        <SectionIcon name={group.label} size={18} />
+        {group.label}
+        <span class="doc-group-count">{count}</span>
+      </h1>
+      <div class="features-grid">
+        {group.items.map((item) => <DocCard item={{ ...item, section: group.label }} />)}
+      </div>
+    </section>
+  </main>
+</Layout>

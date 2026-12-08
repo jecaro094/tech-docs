@@ -411,6 +411,23 @@ body::after {
 .js-reveal .feature-card.reveal { transition: opacity 0.7s var(--ease), transform 0.7s var(--ease), top 0.2s var(--ease), border-color 0.25s, box-shadow 0.25s; }
 .js-reveal .feature-card.reveal.in:hover { transform: none; transition-delay: 0ms; }
 
+/* === Small screens ================================================= */
+@media (max-width: 640px) {
+  .site-header { padding-inline: 0.75rem; }
+  .site-header-left { gap: 0.6rem; }
+  .print-btn { display: none; }
+  .hero-stats { flex-wrap: nowrap; gap: 0.35rem; }
+  /* column-reverse: flex-end keeps the numbers level when a label wraps. */
+  .hero-stat { flex: 1 1 0; min-width: 0; justify-content: flex-end; padding: 0.75rem 0.15rem; }
+  .hero-stat dd { font-size: 1.6rem; }
+  .hero-stat dt { font-size: 0.58rem; letter-spacing: 0; }
+}
+/* Too narrow for four in a row: two by two. */
+@media (max-width: 360px) {
+  .hero-stats { flex-wrap: wrap; }
+  .hero-stat { flex-basis: 40%; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   body::before, body::after { animation: none; }
   .read-progress { transition: none; }

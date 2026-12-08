@@ -71,6 +71,9 @@ also guards on `EDITOR_ENABLED` (see "The editor switch" below) and returns
 - **Route**: `src/pages/[...slug].astro` is the single dynamic page.
   `getStaticPaths()` maps every collection entry to `params.slug = doc.id`, and
   the body renders as `<article class="doc"><Content /></article>`.
+- **Section pages**: `src/pages/[section].astro` lists one top-level folder
+  (`/projects`, `/settings`); it is the target of the breadcrumb, and prev/next
+  stay within that folder.
 - **Index**: `src/pages/index.astro` lists the collection and links to
   `withBase(doc.id)` (see `src/lib/url.ts`). Dropping a `.md` file into
   `DOCS_DIR` makes it appear — no code changes.

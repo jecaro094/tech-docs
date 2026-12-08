@@ -56,19 +56,6 @@ export function buildSidebarTree(docs: CollectionEntry<'techDocs'>[]): SidebarIt
   }));
 }
 
-/**
- * Flatten the sidebar tree into an ordered list of slugs for prev/next navigation.
- */
-export function flattenSlugs(tree: SidebarItem[]): string[] {
-  const slugs: string[] = [];
-  for (const group of tree) {
-    for (const item of group.items) {
-      if (item.slug) slugs.push(item.slug);
-    }
-  }
-  return slugs;
-}
-
 function normaliseTags(raw: unknown): string[] {
   if (Array.isArray(raw)) return raw.map(String).filter(Boolean);
   if (typeof raw === 'string') return raw.split(',').map((t) => t.trim()).filter(Boolean);

@@ -1,6 +1,7 @@
 ---
 title: 📡 IoT Observability Pipeline
 tagline: Event-driven telemetry ingestion, stream correlation, and enrichment on Kafka
+tags: [kafka, celery, fastapi, python, redis]
 ---
 
 # IoT Observability Pipeline

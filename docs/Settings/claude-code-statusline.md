@@ -1,6 +1,7 @@
 ---
 title: 📊 Claude Code — Status Line
 tagline: Set up the one-line status bar under the Claude Code prompt — model, project, git branch, context, cost, CPU and RAM — on macOS or Ubuntu
+tags: [claude-code, shell]
 ---
 
 # Claude Code — Status Line
