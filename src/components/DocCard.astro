@@ -20,6 +20,7 @@ const tags = item.tags ?? [];
   class="feature-card reveal"
   style={`--section:${getSection(item.section).color}`}
   data-doc-title={item.label.toLowerCase()}
+  data-doc-text={[item.label, item.description, ...tags].filter(Boolean).join(' ').toLowerCase()}
   data-doc-tags={tags.join('|').toLowerCase()}
 >
   <h3>{item.label}</h3>

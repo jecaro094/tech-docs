@@ -16,10 +16,10 @@ const pagefindUrl = withBase('pagefind/pagefind.js');
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
     </svg>
-    <input id="search-input" type="search" placeholder="Search all docs…" autocomplete="off" spellcheck="false" aria-label="Search query" />
+    <input id="search-input" type="search" placeholder="Search all docs…" autocomplete="off" spellcheck="false" aria-label="Search query" role="combobox" aria-autocomplete="list" aria-controls="search-results" aria-expanded="false" />
     <kbd class="search-kbd">esc</kbd>
   </div>
-  <ul class="search-results" id="search-results" role="listbox"></ul>
+  <ul class="search-results" id="search-results" role="listbox" aria-label="Search results"></ul>
   <p class="search-status" id="search-status" aria-live="polite">Type to search the full text of every doc.</p>
 </dialog>
 
@@ -55,14 +55,24 @@ const pagefindUrl = withBase('pagefind/pagefind.js');
     const items = list.querySelectorAll<HTMLElement>('li');
     if (!items.length) return;
     active = (i + items.length) % items.length;
-    items.forEach((el, n) => el.classList.toggle('is-active', n === active));
+    items.forEach((el, n) => {
+      el.classList.toggle('is-active', n === active);
+      el.firstElementChild!.setAttribute('aria-selected', String(n === active));
+    });
+    input.setAttribute('aria-activedescendant', items[active].firstElementChild!.id);
     items[active].scrollIntoView({ block: 'nearest' });
+  }
+
+  function syncExpanded() {
+    input.setAttribute('aria-expanded', String(list.childElementCount > 0));
+    if (!list.childElementCount) input.removeAttribute('aria-activedescendant');
   }
 
   async function run(query: string) {
     const mine = ++seq;
     if (!query.trim()) {
       list.replaceChildren();
+      syncExpanded();
       status.textContent = 'Type to search the full text of every doc.';
       return;
     }
@@ -72,10 +82,12 @@ const pagefindUrl = withBase('pagefind/pagefind.js');
     const top = await Promise.all(results.slice(0, 8).map((r) => r.data()));
     if (mine !== seq) return;
     list.replaceChildren(
-      ...top.map((r) => {
+      ...top.map((r, n) => {
         const li = document.createElement('li');
-        li.setAttribute('role', 'option');
+        li.setAttribute('role', 'presentation');
         const a = document.createElement('a');
+        a.id = `search-option-${n}`;
+        a.setAttribute('role', 'option');
         a.href = r.url;
         const title = document.createElement('strong');
         title.textContent = r.meta.title ?? r.url;
@@ -94,6 +106,7 @@ const pagefindUrl = withBase('pagefind/pagefind.js');
       }),
     );
     status.textContent = top.length ? `${results.length} result${results.length === 1 ? '' : 's'}` : 'No results.';
+    syncExpanded();
     setActive(0);
   }
 

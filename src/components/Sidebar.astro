@@ -10,6 +10,8 @@ interface Props {
 }
 
 const { tree, activeSlug } = Astro.props;
+// Away from a doc, open every group while the list is still short.
+const openAll = !activeSlug && tree.reduce((n, g) => n + g.items.length, 0) <= 15;
 ---
 
 <aside class="sidebar" id="sidebar">
@@ -30,11 +32,12 @@ const { tree, activeSlug } = Astro.props;
       <ul class="sidebar-root">
         {tree.map((group) => {
           const isGroupActive = group.items.some((item) => item.slug === activeSlug);
+          const isOpen = isGroupActive || openAll;
           return (
-            <li class={`sidebar-group ${isGroupActive ? 'is-active' : ''}`} style={`--section:${getSection(group.label).color}`}>
+            <li class:list={['sidebar-group', { 'is-active': isGroupActive, 'is-open': isOpen }]} style={`--section:${getSection(group.label).color}`}>
               <button
                 class="sidebar-group-toggle"
-                aria-expanded={isGroupActive ? 'true' : 'false'}
+                aria-expanded={isOpen ? 'true' : 'false'}
                 type="button"
               >
                 <svg class="sidebar-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none">
@@ -72,16 +75,30 @@ const { tree, activeSlug } = Astro.props;
   const toggle = document.getElementById('sidebar-toggle');
   const sidebar = document.getElementById('sidebar');
   if (toggle && sidebar) {
+    const isOpen = () => sidebar.classList.contains('is-open');
+    const setOpen = (open: boolean) => {
+      sidebar.classList.toggle('is-open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+    };
+    // The icon inside the button is the usual click target, hence `contains`.
+    const isOutside = (node: Node) => !sidebar.contains(node) && !toggle.contains(node);
+
     toggle.addEventListener('click', () => {
-      sidebar.classList.toggle('is-open');
-      toggle.setAttribute('aria-expanded', String(sidebar.classList.contains('is-open')));
+      setOpen(!isOpen());
+      if (isOpen()) sidebar.querySelector<HTMLElement>('.sidebar-group-toggle')?.focus();
     });
-    // Close on outside click
     document.addEventListener('click', (e) => {
-      if (sidebar.classList.contains('is-open') && !sidebar.contains(e.target as Node) && e.target !== toggle) {
-        sidebar.classList.remove('is-open');
-        toggle.setAttribute('aria-expanded', 'false');
-      }
+      if (isOpen() && isOutside(e.target as Node)) setOpen(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !isOpen()) return;
+      setOpen(false);
+      toggle.focus();
+    });
+    // Tabbing past the drawer closes it, so focus never sits behind it.
+    sidebar.addEventListener('focusout', (e) => {
+      const next = e.relatedTarget as Node | null;
+      if (isOpen() && next && isOutside(next)) setOpen(false);
     });
   }
 

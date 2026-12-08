@@ -64,8 +64,8 @@ const stats = [
             type="search"
             id="doc-search"
             class="search-input"
-            placeholder="Filter by title…"
-            aria-label="Filter docs by title"
+            placeholder="Filter docs…"
+            aria-label="Filter docs by title, description or tag"
             autocomplete="off"
           />
         </div>
@@ -139,7 +139,7 @@ const stats = [
           for (const card of cards) {
             const tags = (card.dataset.docTags ?? '').split('|');
             const matches =
-              card.dataset.docTitle!.includes(query) && (!activeTag || tags.includes(activeTag));
+              card.dataset.docText!.includes(query) && (!activeTag || tags.includes(activeTag));
             card.hidden = !matches;
             if (matches) groupHasMatch = true;
           }

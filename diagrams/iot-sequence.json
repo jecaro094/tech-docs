@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "IoT Observability Pipeline — Request-to-enrichment flow",
+    "output": "iot-sequence.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "entries": {
+        "emphasis": {
+          "label": "entry request / final output"
+        },
+        "return": {
+          "label": "response"
+        },
+        "default": {
+          "label": "call / Kafka message"
+        }
+      }
+    }
+  },
+  "participants": [
+    {
+      "id": "c",
+      "type": "external",
+      "label": "Client"
+    },
+    {
+      "id": "f",
+      "type": "backend",
+      "label": "FastAPI"
+    },
+    {
+      "id": "w",
+      "type": "backend",
+      "label": "Celery worker"
+    },
+    {
+      "id": "k",
+      "type": "messagebus",
+      "label": "Kafka"
+    },
+    {
+      "id": "e",
+      "type": "backend",
+      "label": "StreamEnricher"
+    }
+  ],
+  "segments": [
+    {
+      "from": 150,
+      "to": 288,
+      "label": "Trigger"
+    },
+    {
+      "from": 316,
+      "to": 388,
+      "label": "par per room"
+    },
+    {
+      "from": 416,
+      "to": 572,
+      "label": "Enrich"
+    }
+  ],
+  "messages": [
+    {
+      "id": "m1",
+      "from": "c",
+      "to": "f",
+      "y": 182,
+      "label": "GET /",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m2",
+      "from": "f",
+      "to": "w",
+      "y": 212,
+      "label": "light.delay()"
+    },
+    {
+      "id": "m3",
+      "from": "f",
+      "to": "w",
+      "y": 242,
+      "label": "camera.delay()"
+    },
+    {
+      "id": "m4",
+      "from": "f",
+      "to": "c",
+      "y": 272,
+      "label": "\"Executed!\"",
+      "variant": "return"
+    },
+    {
+      "id": "m5",
+      "from": "w",
+      "to": "k",
+      "y": 342,
+      "label": "state: light color"
+    },
+    {
+      "id": "m6",
+      "from": "w",
+      "to": "k",
+      "y": 372,
+      "label": "frames: camera"
+    },
+    {
+      "id": "m7",
+      "from": "k",
+      "to": "e",
+      "y": 442,
+      "label": "poll state",
+      "note": "store latest light color for room"
+    },
+    {
+      "id": "m8",
+      "from": "k",
+      "to": "e",
+      "y": 497,
+      "label": "poll frames",
+      "note": "look up room's latest light color"
+    },
+    {
+      "id": "m9",
+      "from": "e",
+      "to": "k",
+      "y": 552,
+      "label": "enriched output",
+      "variant": "emphasis"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "f",
+      "from": 182,
+      "to": 276,
+      "type": "backend"
+    },
+    {
+      "participant": "w",
+      "from": 212,
+      "to": 378,
+      "type": "backend"
+    },
+    {
+      "participant": "e",
+      "from": 442,
+      "to": 558,
+      "type": "backend"
+    }
+  ]
+}

@@ -71,6 +71,9 @@ also guards on `EDITOR_ENABLED` (see "The editor switch" below) and returns
 - **Route**: `src/pages/[...slug].astro` is the single dynamic page.
   `getStaticPaths()` maps every collection entry to `params.slug = doc.id`, and
   the body renders as `<article class="doc"><Content /></article>`.
+- **Section pages**: `src/pages/[section].astro` lists one top-level folder
+  (`/projects`, `/settings`); it is the target of the breadcrumb, and prev/next
+  stay within that folder.
 - **Index**: `src/pages/index.astro` lists the collection and links to
   `withBase(doc.id)` (see `src/lib/url.ts`). Dropping a `.md` file into
   `DOCS_DIR` makes it appear — no code changes.
@@ -175,6 +178,25 @@ security boundary:
   untracked docs) and reading time. CI checkouts use `fetch-depth: 0` so dates are real.
 - **Tags**: optional `tags: [a, b]` frontmatter renders chips on the landing and filters it.
 - `src/styles/design.css` is the last-loaded refinement layer over the package's `.doc` prose.
+
+## Diagrams (archify)
+
+The diagrams in the published docs are static images generated with
+[archify](https://github.com/tt-a1i/archify), one dark and one light WebP each,
+in `public/docs/diagrams/`. Their source is `diagrams/<name>.json`; edit that and
+run `node diagrams/build.mjs [name]` (needs an archify checkout at `../archify`,
+or `ARCHIFY_DIR`). The build and CI never run it, so commit the images.
+
+A doc embeds a pair with the same markup the Mermaid pipeline emits, which gives
+it the card, theme toggle and zoom:
+
+```html
+<div class="mermaid"><img class="mermaid-img mermaid-img-dark" src="/tech-docs/docs/diagrams/NAME-dark.webp" alt="…" /><img class="mermaid-img mermaid-img-light" src="/tech-docs/docs/diagrams/NAME-light.webp" alt="…" /></div>
+```
+
+Images scale to the content column, so keep the canvas under ~900px wide and
+sequence labels around 20 characters, or text becomes unreadable or covers
+lifelines. ```` ```mermaid ```` fences still work for other docs.
 
 ## Doc images
 

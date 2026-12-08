@@ -153,8 +153,7 @@
   display: none;
 }
 
-.sidebar-group.is-open > .sidebar-items,
-.sidebar-group.is-active > .sidebar-items {
+.sidebar-group.is-open > .sidebar-items {
   display: block;
 }
 
@@ -191,6 +190,16 @@
     transition: transform 0.25s ease;
     box-shadow: none;
     background: var(--bg);
+  }
+  /* Closed drawer leaves the tab order once it has slid out. `:root` beats the
+     generic transition list in design.css. */
+  :root .sidebar {
+    visibility: hidden;
+    transition: transform 0.25s ease, visibility 0s 0.25s;
+  }
+  :root .sidebar.is-open {
+    visibility: visible;
+    transition: transform 0.25s ease, visibility 0s;
   }
   .sidebar.is-open {
     transform: translateX(0);

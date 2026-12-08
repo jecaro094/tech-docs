@@ -1,6 +1,7 @@
 ---
 title: 📡 IoT Observability Pipeline
 tagline: Event-driven telemetry ingestion, stream correlation, and enrichment on Kafka
+tags: [kafka, celery, fastapi, python, redis]
 ---
 
 # IoT Observability Pipeline
@@ -23,42 +24,7 @@ which produces one simulated sensor reading to Kafka. A stateful consumer downst
 component that ever sees both streams together — everything upstream of it is stateless and
 independently scalable.
 
-```mermaid
-graph LR
-    CLIENT["🌐 Client"] -- "GET /" --> API
-
-    API["🚀 FastAPI<br/>trigger endpoint"] -- "group() fan-out" --> CELERY
-    REDIS[("🗄️ Redis<br/>Celery broker")] -.-> CELERY
-
-    CELERY["⚙️ Celery workers<br/>100 rooms × 5 cameras"]
-
-    CELERY -- "1 light reading / room" --> T1
-    CELERY -- "5 camera frames / room" --> T2
-
-    subgraph KAFKA_IN["Kafka — input topics"]
-        direction LR
-        T1["📨 telemetry.device.state"]
-        T2["📨 telemetry.device.frames"]
-    end
-
-    T1 --> ENRICHER
-    T2 --> ENRICHER
-
-    ENRICHER["🧩 StreamEnricher<br/>in-memory room → last light color"]
-
-    ENRICHER --> T3
-
-    subgraph KAFKA_OUT["Kafka — output topic"]
-        T3["📨 enriched.telemetry.output"]
-    end
-
-    classDef compute stroke:#4f8cff,stroke-width:3px
-    classDef broker stroke:#f2555a,stroke-width:3px
-    classDef topic stroke:#e0b341,stroke-width:3px
-    class API,CELERY,ENRICHER compute
-    class REDIS broker
-    class T1,T2,T3 topic
-```
+<div class="mermaid"><img class="mermaid-img mermaid-img-dark" src="/tech-docs/docs/diagrams/iot-architecture-dark.webp" alt="IoT observability pipeline architecture: FastAPI fans out to Celery workers, which produce to Kafka topics consumed by a StreamEnricher" /><img class="mermaid-img mermaid-img-light" src="/tech-docs/docs/diagrams/iot-architecture-light.webp" alt="IoT observability pipeline architecture: FastAPI fans out to Celery workers, which produce to Kafka topics consumed by a StreamEnricher" /></div>
 
 Each trigger fans out to **100 light-reading tasks + 500 camera-frame tasks** (100 rooms × 5
 cameras), all dispatched through a single `group()` call — Celery, not the caller, owns the
@@ -70,30 +36,18 @@ The diagram above shows *what* talks to *what*; this one shows the *order* thing
 single room, end to end — which is what actually explains why the enricher needs to hold state at
 all: the light reading and the matching camera frame can arrive in either order, seconds apart.
 
-```mermaid
-sequenceDiagram
-    participant C as Client
-    participant F as FastAPI
-    participant W as Celery worker
-    participant K as Kafka
-    participant E as StreamEnricher
+<div class="mermaid"><img class="mermaid-img mermaid-img-dark" src="/tech-docs/docs/diagrams/iot-sequence-dark.webp" alt="Request-to-enrichment sequence between client, FastAPI, Celery worker, Kafka and StreamEnricher" /><img class="mermaid-img mermaid-img-light" src="/tech-docs/docs/diagrams/iot-sequence-light.webp" alt="Request-to-enrichment sequence between client, FastAPI, Celery worker, Kafka and StreamEnricher" /></div>
 
-    C->>F: GET /
-    F->>W: trigger_all_rooms_light.delay()
-    F->>W: trigger_all_rooms_camera.delay()
-    F-->>C: {"status": "Executed!"}
-
-    par per room
-        W->>K: produce telemetry.device.state (light color)
-        W->>K: produce telemetry.device.frames (camera frame)
-    end
-
-    K->>E: poll telemetry.device.state
-    E->>E: store latest light color for room
-    K->>E: poll telemetry.device.frames
-    E->>E: look up room's latest light color
-    E->>K: produce enriched.telemetry.output
-```
+| Diagram label | Full call or message |
+|---|---|
+| `light.delay()` | `trigger_all_rooms_light.delay()` |
+| `camera.delay()` | `trigger_all_rooms_camera.delay()` |
+| `"Executed!"` | `{"status": "Executed!"}` |
+| `state: light color` | produce `telemetry.device.state` (light color) |
+| `frames: camera` | produce `telemetry.device.frames` (camera frame) |
+| `poll state` | poll `telemetry.device.state` |
+| `poll frames` | poll `telemetry.device.frames` |
+| `enriched output` | produce `enriched.telemetry.output` |
 
 ## Running it locally
 
